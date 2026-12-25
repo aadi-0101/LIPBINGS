@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}Your Cart | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <h1 class="font-serif text-3xl mb-6">Your Cart</h1>
+
+  {% if active_items or unavailable_items %}
+    <div class="grid gap-8 lg:grid-cols-3">
+
+      <div class="lg:col-span-2 space-y-4">
+        {% for item in active_items %}
+          {% include "cart/_item.html" with item=item mode="active" %}
+        {% endfor %}
+        {% for item in unavailable_items %}
+          {% include "cart/_item.html" with item=item mode="unavailable" %}
+        {% endfor %}
+      </div>
+
+      <aside id="summary"
+             data-threshold="{{ totals.threshold|unlocalize }}"
+             data-fee="{{ totals.shipping_fee|unlocalize }}"
+             class="bg-white border border-sand rounded-lg p-5 h-fit text-sm space-y-3">
+        <h2 class="font-semibold text-base">Order summary</h2>
+
+        {% if totals.subtotal > 0 %}
+          <p id="ship-msg">
+            {% if totals.free_ship_left > 0 %}
+              Add &#8377;{{ totals.free_ship_left|floatformat:"-2" }} more for free delivery
+            {% else %}
+              You have unlocked free delivery!
+            {% endif %}
+          </p>
+          <div class="h-2 bg-sand rounded">
+            <div id="ship-bar" class="h-2 bg-brand rounded" style="width: {{ totals.progress }}%"></div>
+          </div>
+        {% endif %}
+
+        <div class="flex justify-between">
+          <span id="sum-items">Items ({{ totals.item_count }})</span>
+          <span id="sum-subtotal">&#8377;{{ totals.subtotal|floatformat:"-2" }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Delivery</span>
+          <span id="sum-shipping">{% if totals.shipping %}&#8377;{{ totals.shipping|floatformat:"-2" }}{% else %}Free{% endif %}</span>
+        </div>
+        <div class="flex justify-between border-t border-sand pt-3 font-semibold text-base">
+          <span>Total</span>
+          <span id="sum-total">&#8377;{{ totals.total|floatformat:"-2" }}</span>
+        </div>
+
+        <p id="unsaved-note" class="hidden text-xs text-orange-700">
+          You changed a quantity. Click Update next to it to save.
+        </p>
+
+                <a href="{% url 'checkout_address' %}"
+           class="block w-full text-center bg-brand hover:bg-brandd text-white py-3 rounded font-medium">
+          Proceed to Checkout
+        </a>
+        <p class="text-xs opacity-60">The final price is calculated again at checkout.</p>
+      </aside>
+    </div>
+  {% else %}
+    <div class="text-center py-16">
+      <p class="opacity-70">Your cart is empty.</p>
+      <a href="/" class="inline-block mt-4 bg-brand hover:bg-brandd text-white px-5 py-2.5 rounded">Continue shopping</a>
+    </div>
+  {% endif %}
+
+  {% if saved_items %}
+    <h2 class="font-serif text-2xl mt-12 mb-4">Saved for later</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {% for item in saved_items %}
+        {% include "cart/_item.html" with item=item mode="saved" %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+  // Live preview only. The server calculates the real price again.
+  (function () {
+    const summary = document.getElementById("summary");
+    if (!summary) return;
+
+    const inputs = document.querySelectorAll(".qty-input");
+    const threshold = Math.round(parseFloat(summary.dataset.threshold) * 100);
+    const fee = Math.round(parseFloat(summary.dataset.fee) * 100);
+    const el = (id) => document.getElementById(id);
+    const money = (paise) =>
+      "\u20B9" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100);
+
+    function validQty(input) {
+      const q = parseInt(input.value, 10);
+      const ok = Number.isInteger(q) && q >= parseInt(input.min, 10) && q <= parseInt(input.max, 10);
+      return ok ? q : null;
+    }
+
+    function recalc() {
+      let subtotal = 0, count = 0, changed = false;
+
+      inputs.forEach((input) => {
+        const price = Math.round(parseFloat(input.dataset.price) * 100);
+        const original = parseInt(input.dataset.original, 10);
+        let q = validQty(input);
+        if (q === null) q = original;              // ignore invalid input
+        if (q !== original) changed = true;
+
+        subtotal += price * q;
+        count += q;
+        const line = el("line-" + input.dataset.item);
+        if (line) line.textContent = money(price * q);
+      });
+
+      const shipping = subtotal > 0 && subtotal < threshold ? fee : 0;
+      const left = Math.max(threshold - subtotal, 0);
+
+      el("sum-items").textContent = "Items (" + count + ")";
+      el("sum-subtotal").textContent = money(subtotal);
+      el("sum-shipping").textContent = shipping ? money(shipping) : "Free";
+      el("sum-total").textContent = money(subtotal + shipping);
+
+      const msg = el("ship-msg"), bar = el("ship-bar");
+      if (msg) msg.textContent = left > 0
+        ? "Add " + money(left) + " more for free delivery"
+        : "You have unlocked free delivery!";
+      if (bar) bar.style.width = Math.min(Math.floor(subtotal * 100 / threshold), 100) + "%";
+
+      el("unsaved-note").classList.toggle("hidden", !changed);
+    }
+
+    inputs.forEach((i) => i.addEventListener("input", recalc));
+  })();
+</script>
+{% endblock %}

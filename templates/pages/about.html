@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}About us | LIPBINGS{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-4">
+<h1 class="font-serif text-4xl">About us</h1>
+<div class="grid sm:grid-cols-3 gap-3"><div class="card p-4"><b>Handpicked designs</b><p>Blue florals, ribbed mugs and calm neutrals.</p></div><div class="card p-4"><b>Careful packing</b><p>Every fragile piece is wrapped before dispatch.</p></div><div class="card p-4"><b>Made for daily use</b><p>Tableware and decor for Indian homes.</p></div></div><p>LIPBINGS by Anvi Enterprises brings ceramic dinnerware, mugs, vases and planters to Indian homes.</p><img src="{% load static %}{% static 'img/dining-room.webp' %}" alt="Ceramics on a dining table" class="tilt w-full rounded-lg">
+</div>
+{% endblock %}

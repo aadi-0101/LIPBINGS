@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Orders | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <h1 class="font-serif text-3xl mb-6">My Orders</h1>
+
+  <div class="space-y-4">
+    {% for o in orders %}
+      <a href="{% url 'order_detail' o.order_number %}"
+         class="block bg-white border border-sand rounded-lg p-5 text-sm hover:border-brand">
+        <div class="flex flex-wrap justify-between gap-2">
+          <span class="font-semibold">{{ o.order_number }}</span>
+          <span class="text-xs bg-sand px-2 py-0.5 rounded">{{ o.get_status_display }}</span>
+        </div>
+        <p class="opacity-70 mt-1">
+          {{ o.created_at|date:"d M Y" }} &middot; {{ o.items.count }} item{{ o.items.count|pluralize }}
+          &middot; &#8377;{{ o.grand_total|floatformat:"-2" }}
+        </p>
+      </a>
+    {% empty %}
+      <p class="opacity-70">You have not placed any orders yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

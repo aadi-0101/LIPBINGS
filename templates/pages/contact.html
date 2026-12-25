@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Contact us | LIPBINGS{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-4">
+<h1 class="font-serif text-4xl">Contact us</h1>
+<div class="card p-4"><b>Anvi Enterprises</b><p>Phone: +91 00000 00000 (sample)<br>Email: info@example.com (sample)<br>Monday to Saturday, 10 am to 6 pm</p></div>
+<form method="post" class="space-y-3 max-w-md">{% csrf_token %}<input name="name" required maxlength="80" placeholder="Your name" class="w-full border border-sand rounded px-3 py-2 bg-white"><input type="email" name="email" required placeholder="Email" class="w-full border border-sand rounded px-3 py-2 bg-white"><textarea name="message" required maxlength="2000" rows="4" placeholder="How can we help?" class="w-full border border-sand rounded px-3 py-2 bg-white"></textarea><button class="bg-brand hover:bg-brandd text-white px-5 py-2 rounded">Send message</button></form>
+</div>
+{% endblock %}

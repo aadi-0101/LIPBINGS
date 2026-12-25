@@ -1,0 +1,16 @@
+<section class="card p-4"><h2 class="text-2xl mb-3">Shop health, last {{ health.days }} days</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+    <p>Sales<b class="block text-xl">&#8377;{{ health.sales }}</b>{% if health.change is not None %}<small>{% if health.change >= 0 %}+{% endif %}{{ health.change }}% vs previous period</small>{% endif %}</p>
+    <p>Orders<b class="block text-xl">{{ health.orders }}</b></p>
+    <p>Average order<b class="block text-xl">&#8377;{{ health.average }}</b></p>
+    <p>Orders lost<b class="block text-xl">{{ health.lost_percent }}%</b></p>
+  </div>
+  <div class="chart" role="img" aria-label="Daily sales">
+    {% for d in health.trend %}<span style="height:{{ d.height }}%" title="{{ d.day|date:'j M' }}: ₹{{ d.value }}"></span>{% endfor %}
+  </div>
+  <p class="flex justify-between text-xs mb-4"><span>{{ health.trend.0.day|date:"j M" }}</span><span>Today</span></p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div><h3 class="font-semibold">Best sellers</h3><ol class="list-decimal pl-5">{% for t in health.top %}<li>{{ t.product_name }}: {{ t.pieces }} sold, &#8377;{{ t.earned }}</li>{% empty %}<li>No sales yet.</li>{% endfor %}</ol></div>
+    <div><h3 class="font-semibold">Needs attention</h3><ul class="list-disc pl-5">{% for tip in health.tips %}<li>{{ tip }}</li>{% empty %}<li>Everything looks fine.</li>{% endfor %}</ul></div>
+  </div>
+</section>

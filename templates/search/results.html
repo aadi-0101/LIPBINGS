@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <form action="{% url 'search' %}" method="get" class="flex max-w-xl mb-6">
+    <input type="search" name="q" value="{{ query }}" maxlength="100"
+           placeholder="Search mugs, plates, vases..."
+           class="flex-1 rounded-l border border-stone-300 bg-white px-3 py-2 text-sm">
+    <button class="bg-brand hover:bg-brandd text-white px-4 rounded-r text-sm">Search</button>
+  </form>
+
+  {% if not query %}
+    <p class="opacity-70">Type something to search our products.</p>
+
+  {% elif total %}
+    <h1 class="font-serif text-2xl">Results for "{{ query }}"</h1>
+    <p class="text-sm opacity-70 mb-6">{{ total }} product{{ total|pluralize }} found</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {% for product in products %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="flex items-center justify-center gap-4 mt-8 text-sm">
+        {% if page_obj.has_previous %}
+          <a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}" class="text-brand hover:underline">&larr; Previous</a>
+        {% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}" class="text-brand hover:underline">Next &rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <h1 class="font-serif text-2xl">No results for "{{ query }}"</h1>
+    <p class="text-sm opacity-70 mt-2">Check the spelling, or try a more general word. You can also browse our categories:</p>
+    <div class="flex flex-wrap gap-2 mt-4">
+      {% for c in categories %}
+        <a href="{% url 'category' c.slug %}"
+           class="text-sm border border-sand bg-white px-3 py-1 rounded-full hover:border-brand">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

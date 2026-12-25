@@ -1,0 +1,58 @@
+{% load l10n %}
+{% with v=item.variant p=item.variant.product img=item.variant.product.primary_image %}
+<div class="flex gap-4 bg-white border border-sand rounded-lg p-4">
+  <a href="{% url 'product' p.slug %}" class="w-24 h-24 shrink-0 rounded bg-sand overflow-hidden">
+    {% if img %}
+      <img loading="lazy" decoding="async" src="{{ img.image.url }}" alt="{{ img.alt_text|default:p.name }}" class="w-full h-full object-cover">
+    {% endif %}
+  </a>
+
+  <div class="flex-1 text-sm">
+    <a href="{% url 'product' p.slug %}" class="font-medium hover:text-brand">{{ p.name }}</a>
+    <p class="opacity-60">{{ v.label }}</p>
+
+    {% if item.is_available %}
+      <p class="mt-1">
+        <span class="font-semibold">&#8377;{{ v.selling_price|floatformat:"-2" }}</span>
+        {% if v.mrp > v.selling_price %}
+          <span class="line-through opacity-50 ml-1">&#8377;{{ v.mrp|floatformat:"-2" }}</span>
+        {% endif %}
+      </p>
+    {% else %}
+      <p class="mt-1 text-red-600">This item is no longer available.</p>
+    {% endif %}
+
+    <div class="flex flex-wrap items-center gap-4 mt-3">
+      {% if mode == "active" %}
+        <form method="post" action="{% url 'cart_update' item.pk %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ max_qty }}"
+                 class="qty-input w-16 rounded border border-stone-300 px-2 py-1"
+                 data-item="{{ item.pk }}"
+                 data-price="{{ v.selling_price|unlocalize }}"
+                 data-original="{{ item.quantity }}">
+          <button class="text-brand hover:underline">Update</button>
+        </form>
+      {% endif %}
+
+      {% if item.is_available %}
+        <form method="post" action="{% url 'cart_save' item.pk %}">
+          {% csrf_token %}
+          <button class="text-brand hover:underline">
+            {% if mode == "saved" %}Move to cart{% else %}Save for later{% endif %}
+          </button>
+        </form>
+      {% endif %}
+
+      <form method="post" action="{% url 'cart_remove' item.pk %}">
+        {% csrf_token %}
+        <button class="text-red-600 hover:underline">Remove</button>
+      </form>
+    </div>
+  </div>
+
+  {% if mode == "active" %}
+    <div id="line-{{ item.pk }}" class="text-sm font-semibold">&#8377;{{ item.line_total|floatformat:"-2" }}</div>
+  {% endif %}
+</div>
+{% endwith %}

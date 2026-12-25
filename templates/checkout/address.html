@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Checkout: Address | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  {% include "checkout/_steps.html" with step=1 %}
+  <h1 class="font-serif text-3xl mb-6">Choose a delivery address</h1>
+
+  {% if addresses %}
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      {% for a in addresses %}
+        <label class="block bg-white border rounded-lg p-4 text-sm
+                      {% if a.serviceable %}border-sand cursor-pointer{% else %}border-red-200 opacity-70{% endif %}">
+          <div class="flex gap-3">
+            <input type="radio" name="address_id" value="{{ a.pk }}" class="mt-1"
+                   {% if a.pk == selected_id %}checked{% endif %}
+                   {% if not a.serviceable %}disabled{% endif %}>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold">{{ a.full_name }}</span>
+                <span class="text-xs bg-sand px-2 py-0.5 rounded">{{ a.get_address_type_display }}</span>
+              </div>
+              <p class="mt-1 opacity-80">
+                {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}{% if a.landmark %}, {{ a.landmark }}{% endif %}<br>
+                {{ a.city }}, {{ a.state }} - {{ a.pincode }}<br>
+                Phone: {{ a.phone }}
+              </p>
+              {% if not a.serviceable %}
+                <p class="text-xs text-red-600 mt-1">We do not deliver to this pincode yet.</p>
+              {% endif %}
+            </div>
+          </div>
+        </label>
+      {% endfor %}
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <button class="bg-brand hover:bg-brandd text-white px-6 py-2.5 rounded">Deliver to this address</button>
+        <a href="{% url 'address_create' %}?next={% url 'checkout_address' %}"
+           class="text-brand hover:underline text-sm">Add a new address</a>
+      </div>
+    </form>
+  {% else %}
+    <div class="bg-white border border-sand rounded-lg p-6 text-sm">
+      <p class="opacity-80">You do not have a saved address yet.</p>
+      <a href="{% url 'address_create' %}?next={% url 'checkout_address' %}"
+         class="inline-block mt-4 bg-brand hover:bg-brandd text-white px-5 py-2.5 rounded">Add an address</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

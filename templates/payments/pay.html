@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Pay for {{ order.order_number }} | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12 text-center">
+  <h1 class="font-serif text-3xl">Complete your payment</h1>
+  <p class="text-sm opacity-70 mt-1">Order {{ order.order_number }}</p>
+  <p class="text-3xl font-semibold mt-6">&#8377;{{ order.grand_total|floatformat:"-2" }}</p>
+  <p class="text-xs opacity-60 mt-1">Please complete the payment before {{ order.reserved_until|date:"h:i A" }}.</p>
+
+  <button id="pay-btn" type="button"
+          class="mt-8 w-full bg-brand hover:bg-brandd text-white py-3 rounded font-medium">Pay now</button>
+  <p id="pay-msg" class="text-sm mt-4"></p>
+  <a href="{% url 'order_detail' order.order_number %}" class="inline-block mt-6 text-sm text-brand hover:underline">View order</a>
+
+  <div id="pay-box"
+       data-key="{{ key_id }}"
+       data-order-id="{{ payment.gateway_order_id }}"
+       data-amount="{{ amount_paise }}"
+       data-number="{{ order.order_number }}"
+       data-name="{{ prefill_name }}"
+       data-email="{{ user.email }}"
+       data-phone="{{ prefill_phone }}"
+       data-verify-url="{% url 'payment_verify' %}"></div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script nonce="{{ request.csp_nonce }}">
+  (function () {
+    const box = document.getElementById("pay-box");
+    const btn = document.getElementById("pay-btn");
+    const msg = document.getElementById("pay-msg");
+    const csrf = "{{ csrf_token }}";
+
+    function openCheckout() {
+      btn.disabled = true;
+      msg.textContent = "";
+
+      const rzp = new Razorpay({
+        key: box.dataset.key,
+        amount: Number(box.dataset.amount),
+        currency: "INR",
+        name: "LIPBINGS",
+        description: "Order " + box.dataset.number,
+        order_id: box.dataset.orderId,
+        prefill: { name: box.dataset.name, email: box.dataset.email, contact: box.dataset.phone },
+        theme: { color: "#A8512F" },
+
+        handler: async function (resp) {
+          msg.textContent = "Confirming your payment...";
+          try {
+            const r = await fetch(box.dataset.verifyUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+              body: JSON.stringify({
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const d = await r.json();
+            if (d.redirect) { window.location = d.redirect; return; }
+            msg.textContent = d.error || "Something went wrong.";
+          } catch (e) {
+            msg.textContent = "Network problem. If money was deducted, your order will be confirmed automatically. Please check My Orders.";
+          }
+        },
+
+        modal: {
+          ondismiss: function () {
+            btn.disabled = false;
+            msg.textContent = "The payment window was closed. You can try again.";
+          },
+        },
+      });
+
+      rzp.on("payment.failed", function (r) {
+        btn.disabled = false;
+        msg.textContent = (r.error && r.error.description) ? r.error.description : "Payment failed. Please try again.";
+      });
+      rzp.open();
+    }
+
+    btn.addEventListener("click", openCheckout);
+    openCheckout();
+  })();
+</script>
+{% endblock %}

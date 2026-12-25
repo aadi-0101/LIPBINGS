@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Track your order | LIPBINGS{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-4">
+<h1 class="font-serif text-4xl">Track your order</h1>
+<form method="post" class="space-y-3 max-w-md">{% csrf_token %}<input name="order_no" required placeholder="Order number" class="w-full border border-sand rounded px-3 py-2 bg-white"><input name="phone" required placeholder="Phone used for delivery" class="w-full border border-sand rounded px-3 py-2 bg-white"><button class="bg-brand hover:bg-brandd text-white px-5 py-2 rounded">Track order</button></form>{% if searched %}{% if order %}<p>Order {{ order.order_number }}: <strong>{{ order.status }}</strong></p>{% else %}<p>No order matches. Check the number and phone.</p>{% endif %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LIPBINGS | Premium Ceramic Collection{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- This site has one design (light). Do not let the browser or an extension darken it. -->
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <meta name="darkreader-lock">
+  <style>
+    :root { color-scheme: light; }
+    html { background-color: #FAF3EA; }
+    input, select, textarea { color: #4E2F22; }
+    input::placeholder, textarea::placeholder { color: #9A8B80; }
+  </style>
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  <link rel="stylesheet" href="{% static 'css/lip3d.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+</head>
+
+<body class="font-sans bg-cream text-cocoa min-h-screen flex flex-col {% if user.is_superuser %}owner{% endif %}">
+
+  <!-- Top announcement bar -->
+  <div class="bg-cocoa text-cream text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+      <span class="hidden md:block">Free Shipping on Orders Above &#8377;999</span>
+      <span class="mx-auto md:mx-0">&#9733; Welcome to LIPBINGS &ndash; Premium Ceramic Collection</span>
+      <span class="hidden md:flex gap-3">
+        <a href="/track/" class="hover:underline">Track Your Order</a>
+        <span>|</span>
+        <a href="/contact/" class="hover:underline">Support</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-cream border-b border-sand sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-6">
+
+      <a href="/"><img src="{% static 'img/logo-gold.webp' %}" alt="LIPBINGS by Anvi Enterprises" class="h-16 rounded-lg"></a>
+      {% if user.is_superuser %}
+<nav class="owner-nav">
+  <a href="{% url 'dashboard' %}" class="navlink">Owner Panel</a>
+  <a href="{% url 'inventory' %}" class="navlink">Inventory</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="navlink">Logout</button></form>
+</nav>
+{% endif %}
+<details class="md:hidden order-last"><summary>Menu</summary><nav class="absolute left-0 right-0 top-full bg-cream p-4 grid gap-3 z-50"><a href="/shop/">Shop</a><a href="/#categories">Categories</a><a href="/about/">About Us</a><a href="/blog/">Blog</a><a href="/contact/">Contact Us</a><a href="/track/">Track Your Order</a></nav></details>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold">
+<a href="/" class="navlink {% if request.path == '/' %}on{% endif %}">Home</a>
+<details class="drop"><summary>Shop ▾</summary><div><a href="/shop/">All products</a><a href="{% url 'category' 'dinner-sets' %}">Dinner Sets</a><a href="{% url 'category' 'mugs-cups' %}">Mugs &amp; Cups</a><a href="{% url 'category' 'bowls' %}">Bowls</a><a href="{% url 'category' 'vases' %}">Vases</a><a href="{% url 'category' 'planters' %}">Planters</a><a href="{% url 'category' 'home-decor' %}">Home Decor</a><a href="{% url 'category' 'serveware' %}">Serveware</a><a href="{% url 'category' 'others' %}">Others</a></div></details>
+<details class="drop"><summary>Categories ▾</summary><div><a href="{% url 'category' 'dinner-sets' %}">Dinner Sets</a><a href="{% url 'category' 'mugs-cups' %}">Mugs &amp; Cups</a><a href="{% url 'category' 'bowls' %}">Bowls</a><a href="{% url 'category' 'vases' %}">Vases</a><a href="{% url 'category' 'planters' %}">Planters</a><a href="{% url 'category' 'home-decor' %}">Home Decor</a><a href="{% url 'category' 'serveware' %}">Serveware</a><a href="{% url 'category' 'others' %}">Others</a></div></details>
+<a href="/about/" class="navlink">About Us</a><a href="/blog/" class="navlink">Blog</a><a href="/contact/" class="navlink">Contact Us</a></nav>
+
+      <div class="flex items-center gap-4 text-sm">
+       <!-- Search: box on desktop, icon on mobile -->
+<form action="{% url 'search' %}" method="get"
+      class="hidden md:flex items-center border border-sand rounded bg-white">
+  <input type="search" name="q" value="{{ request.GET.q }}" maxlength="100"
+         placeholder="Search products..."
+         class="px-3 py-1.5 text-sm bg-transparent focus:outline-none w-44">
+  <button aria-label="Search" class="px-2 hover:text-brand">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  </button>
+</form>
+<a href="{% url 'search' %}" aria-label="Search" class="md:hidden hover:text-brand">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+</a>
+
+       {% if user.is_authenticated %}
+  <details class="relative">
+    <summary class="list-none cursor-pointer flex items-center gap-1 hover:text-brand [&::-webkit-details-marker]:hidden">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span class="hidden lg:block">My Account</span>
+    </summary>
+    <div class="absolute right-0 mt-2 w-56 bg-white border border-sand rounded-lg shadow-lg py-2 text-sm z-50">
+      <p class="px-4 py-1 text-xs opacity-60 truncate">{{ user.email }}</p>
+      {% if user.is_superuser %}<a href="{% url 'dashboard' %}" class="block px-4 py-2 font-semibold">Owner panel</a>{% endif %}
+      <a href="{% url 'account' %}" class="block px-4 py-2 hover:bg-cream">My Account</a>
+      <a href="{% url 'order_list' %}" class="block px-4 py-2 hover:bg-cream">My Orders</a>
+      <a href="{% url 'address_list' %}" class="block px-4 py-2 hover:bg-cream">My Addresses</a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="w-full text-left px-4 py-2 hover:bg-cream text-brand">Logout</button>
+      </form>
+    </div>
+  </details>
+{% else %}
+  <a href="{% url 'login' %}" class="hover:text-brand">Login</a>
+  <a href="{% url 'signup' %}" class="bg-brand hover:bg-brandd text-white px-3 py-1.5 rounded">Signup</a>
+{% endif %}
+        <a href="/wishlist/" aria-label="Wishlist" class="hover:text-brand">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 6a5.5 5.5 0 019.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+        </a>
+       <a href="{% url 'cart' %}" aria-label="Cart" class="relative hover:text-brand">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+  {% if cart_count %}
+    <span class="absolute -top-2 -right-2 bg-brand text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">{{ cart_count }}</span>
+  {% endif %}
+</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Django messages -->
+  {% if messages %}
+    <div class="max-w-7xl mx-auto w-full px-4 mt-4 space-y-2">
+      {% for m in messages %}
+        <div class="rounded border px-3 py-2 text-sm
+          {% if m.tags == 'error' %}bg-red-50 border-red-200 text-red-700
+          {% else %}bg-green-50 border-green-200 text-green-700{% endif %}">
+          {{ m }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Page content (har page apna container khud lagayega) -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="foot"><div class="max-w-7xl mx-auto px-4 py-8 grid gap-8 grid-cols-2 md:grid-cols-5 text-sm">
+<div><img src="{% static 'img/logo-gold.webp' %}" alt="LIPBINGS" class="w-36 rounded-lg"><p class="mt-3">Beautiful ceramics. Better living.</p></div>
+<div><h4>Quick Links</h4><a href="/">Home</a><a href="/shop/">Shop</a><a href="/about/">About Us</a><a href="/blog/">Blog</a><a href="/contact/">Contact Us</a></div><div><h4>Customer Care</h4><a href="/faq/">FAQs</a><a href="/shipping/">Shipping Policy</a><a href="/returns/">Return &amp; Refund</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a></div><div><h4>Our Collections</h4><a href="{% url 'category' 'dinner-sets' %}">Dinner Sets</a><a href="{% url 'category' 'mugs-cups' %}">Mugs &amp; Cups</a><a href="{% url 'category' 'bowls' %}">Bowls</a><a href="{% url 'category' 'vases' %}">Vases</a><a href="{% url 'category' 'planters' %}">Planters</a><a href="{% url 'category' 'home-decor' %}">Home Decor</a></div><div><h4>Get In Touch</h4><a href="/contact/">+91 00000 00000</a><a href="mailto:info@example.com">info@example.com</a><a href="/contact/">India</a></div></div>
+<p class="text-center text-xs py-4 border-t border-white/10">© {% now "Y" %} LIPBINGS by ANVI ENTERPRISES. All rights reserved. Made in India. Visa, Mastercard, UPI, RuPay.</p></footer>
+
+  {% block scripts %}{% endblock %}
+  <script src="{% static 'js/lip3d.js' %}"></script>
+</body>
+</html>

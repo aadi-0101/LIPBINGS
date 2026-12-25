@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}Checkout: Payment | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+  {% include "checkout/_steps.html" with step=3 %}
+  <h1 class="font-serif text-3xl mb-6">Choose a payment method</h1>
+
+  <form method="post" class="grid gap-8 lg:grid-cols-3"
+        data-once>
+    {% csrf_token %}
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+
+    <div class="lg:col-span-2 space-y-3 text-sm">
+
+      <label class="block bg-white border rounded-lg p-4 {% if online_ok %}border-sand cursor-pointer{% else %}border-red-200 opacity-70{% endif %}">
+        <div class="flex gap-3">
+          <input type="radio" name="payment_method" value="online" class="mt-1"
+                 data-total="{{ online_total|unlocalize }}"
+                 {% if default_method == "online" %}checked{% endif %}
+                 {% if not online_ok %}disabled{% endif %}>
+          <div>
+            <p class="font-semibold">Card, UPI, Netbanking</p>
+            <p class="opacity-70">Pay securely online. No extra fee.</p>
+            {% if not online_ok %}<p class="text-xs text-red-600 mt-1">Online payment is not available right now.</p>{% endif %}
+          </div>
+        </div>
+      </label>
+
+      <label class="block bg-white border rounded-lg p-4 {% if cod_ok %}border-sand cursor-pointer{% else %}border-red-200 opacity-70{% endif %}">
+        <div class="flex gap-3">
+          <input type="radio" name="payment_method" value="cod" class="mt-1"
+                 data-total="{{ cod_total|unlocalize }}"
+                 {% if default_method == "cod" %}checked{% endif %}
+                 {% if not cod_ok %}disabled{% endif %}>
+          <div>
+            <p class="font-semibold">Cash on Delivery</p>
+            <p class="opacity-70">Pay when your order arrives. A fee of &#8377;{{ cod_fee|floatformat:"-2" }} applies.</p>
+            {% if not cod_ok %}<p class="text-xs text-red-600 mt-1">{{ cod_reason }}</p>{% endif %}
+          </div>
+        </div>
+      </label>
+
+      <p class="text-xs opacity-60 pt-2">
+        Delivering to {{ address.full_name }}, {{ address.city }} - {{ address.pincode }}.
+        <a href="{% url 'checkout_address' %}" class="text-brand hover:underline">Change</a>
+      </p>
+    </div>
+
+    <aside class="bg-white border border-sand rounded-lg p-5 h-fit text-sm space-y-3">
+      <h2 class="font-semibold text-base">Order summary</h2>
+      <div class="flex justify-between"><span>Items ({{ totals.item_count }})</span><span>&#8377;{{ totals.subtotal|floatformat:"-2" }}</span></div>
+      <div class="flex justify-between"><span>Delivery</span>
+        <span>{% if totals.shipping %}&#8377;{{ totals.shipping|floatformat:"-2" }}{% else %}Free{% endif %}</span></div>
+      <div id="cod-fee-row" class="flex justify-between hidden"><span>Cash on Delivery fee</span><span>&#8377;{{ cod_fee|floatformat:"-2" }}</span></div>
+      <div class="flex justify-between border-t border-sand pt-3 font-semibold text-base">
+        <span>Total</span><span id="sum-total">&#8377;{{ online_total|floatformat:"-2" }}</span>
+      </div>
+      <button id="submit-btn" type="submit" {% if not default_method %}disabled{% endif %}
+              class="w-full bg-brand hover:bg-brandd text-white py-3 rounded font-medium
+                     {% if not default_method %}opacity-60 cursor-not-allowed{% endif %}">
+        {% if default_method == "online" %}Pay now{% else %}Place order{% endif %}
+      </button>
+      <p class="text-xs opacity-60">The final price is calculated on our server when you place the order.</p>
+    </aside>
+  </form>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+  // Display only. The server calculates the real total again.
+  (function () {
+    const radios = document.querySelectorAll('input[name="payment_method"]');
+    const feeRow = document.getElementById("cod-fee-row");
+    const total = document.getElementById("sum-total");
+    const btn = document.getElementById("submit-btn");
+    const money = (v) => "\u20B9" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(parseFloat(v));
+
+    function sync() {
+      const sel = document.querySelector('input[name="payment_method"]:checked');
+      if (!sel) return;
+      const isCod = sel.value === "cod";
+      feeRow.classList.toggle("hidden", !isCod);
+      total.textContent = money(sel.dataset.total);
+      btn.textContent = isCod ? "Place order" : "Pay now";
+    }
+    radios.forEach((r) => r.addEventListener("change", sync));
+    sync();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}{{ product.name }} | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Breadcrumbs -->
+  <nav class="text-xs opacity-70 mb-6">
+    <a href="/" class="hover:underline">Home</a>
+    {% for a in product.category.get_ancestors %}
+      / <a href="{% url 'category' a.slug %}" class="hover:underline">{{ a.name }}</a>
+    {% endfor %}
+    / <a href="{% url 'category' product.category.slug %}" class="hover:underline">{{ product.category.name }}</a>
+    / <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="grid gap-10 md:grid-cols-2">
+
+    <!-- Gallery -->
+    <div>
+      <div class="aspect-square bg-sand rounded-lg overflow-hidden">
+        {% if images %}
+          <img id="main-img" src="{{ images.0.image.url }}"
+               alt="{{ images.0.alt_text|default:product.name }}"
+               class="w-full h-full object-cover">
+        {% endif %}
+      </div>
+
+      {% if images|length > 1 %}
+        <div class="flex gap-2 mt-3 overflow-x-auto">
+          {% for img in images %}
+            <img loading="lazy" decoding="async" src="{{ img.image.url }}" data-src="{{ img.image.url }}"
+                 alt="{{ img.alt_text|default:product.name }}"
+                 data-thumb
+                 class="w-20 h-20 object-cover rounded border border-sand cursor-pointer hover:border-brand">
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div>
+      {% if product.brand %}
+        <p class="text-xs tracking-widest uppercase opacity-60">{{ product.brand.name }}</p>
+      {% endif %}
+      <h1 class="font-serif text-3xl mt-1">{{ product.name }}</h1>
+      {% if product.short_description %}
+        <p class="text-sm opacity-70 mt-2">{{ product.short_description }}</p>
+      {% endif %}
+
+      {% if selected %}
+        <div class="mt-5 flex items-baseline gap-3">
+          <span class="text-3xl font-semibold">&#8377;{{ selected.selling_price|floatformat:0 }}</span>
+          {% if selected.mrp > selected.selling_price %}
+            <span class="line-through opacity-50">&#8377;{{ selected.mrp|floatformat:0 }}</span>
+            <span class="text-sm bg-red-600 text-white px-2 py-0.5 rounded">{{ discount }}% off</span>
+          {% endif %}
+        </div>
+        <p class="text-xs opacity-60 mt-1">Inclusive of all taxes</p>
+
+        <!-- Variant selector -->
+        {% if variants|length > 1 %}
+          <div class="mt-6">
+            <p class="text-sm font-medium mb-2">Choose option</p>
+            <div class="flex flex-wrap gap-2">
+              {% for v in variants %}
+                <a href="?variant={{ v.id }}"
+                   class="px-3 py-1.5 text-sm rounded border
+                          {% if v.id == selected.id %}border-brand bg-brand text-white{% else %}border-stone-300 bg-white hover:border-brand{% endif %}">
+                  {{ v.label }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Buttons (cart is built in Phase 4) -->
+                  <!-- Add to cart -->
+        {% if stock <= 0 %}
+          <p class="mt-8 text-red-600 font-medium">Out of stock</p>
+        {% else %}
+          {% if stock <= 5 %}
+            <p class="mt-6 text-sm text-orange-700">Only {{ stock }} left</p>
+          {% endif %}
+          <p class="mt-4 text-sm">Total: <span id="live-total" class="text-lg font-semibold"></span></p>
+          <form id="add-form" method="post" action="{% url 'cart_add' %}"
+                data-price="{{ selected.selling_price|unlocalize }}" class="mt-3 flex gap-3">
+            {% csrf_token %}
+            <input type="hidden" name="variant_id" value="{{ selected.id }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ max_qty }}"
+                   class="w-20 rounded border border-stone-300 bg-white px-3 py-3 text-sm">
+            <button class="flex-1 bg-brand hover:bg-brandd text-white py-3 rounded font-medium">
+              Add to Cart
+            </button>
+          </form>
+        {% endif %}
+        <!-- Delivery check -->
+<div class="mt-6 border-t border-sand pt-5">
+  <p class="text-sm font-medium mb-2">Check delivery</p>
+  <form id="pin-form" class="flex gap-2 max-w-xs">
+    <input id="pin-input" type="text" inputmode="numeric" maxlength="6"
+           placeholder="Enter pincode"
+           class="flex-1 rounded border border-stone-300 bg-white px-3 py-2 text-sm">
+    <button class="border border-brand text-brand hover:bg-brand hover:text-white px-4 rounded text-sm">Check</button>
+  </form>
+  <p id="pin-result" class="text-sm mt-2"></p>
+</div>
+      {% else %}
+        <p class="mt-6 text-red-600">This product is currently unavailable.</p>
+      {% endif %}
+
+      <!-- Specs -->
+      <div class="mt-8 border-t border-sand pt-6">
+        <h2 class="font-semibold mb-3">Product details</h2>
+        <dl class="grid grid-cols-2 gap-y-2 text-sm">
+          <dt class="opacity-60">Material</dt><dd>{{ product.get_material_display }}</dd>
+          {% if selected.color %}<dt class="opacity-60">Colour</dt><dd>{{ selected.color }}</dd>{% endif %}
+          {% if selected.size %}<dt class="opacity-60">Size</dt><dd>{{ selected.size }}</dd>{% endif %}
+          {% if selected.set_of > 1 %}<dt class="opacity-60">Set of</dt><dd>{{ selected.set_of }}</dd>{% endif %}
+          {% if selected.weight_g %}<dt class="opacity-60">Weight</dt><dd>{{ selected.weight_g }} g</dd>{% endif %}
+          <dt class="opacity-60">SKU</dt><dd>{{ selected.sku }}</dd>
+        </dl>
+
+        <div class="flex flex-wrap gap-2 mt-4 text-xs">
+          {% if product.is_microwave_safe %}<span class="bg-sand px-2 py-1 rounded">Microwave safe</span>{% endif %}
+          {% if product.is_dishwasher_safe %}<span class="bg-sand px-2 py-1 rounded">Dishwasher safe</span>{% endif %}
+          {% if product.is_handmade %}<span class="bg-sand px-2 py-1 rounded">Handmade</span>{% endif %}
+          {% if product.is_fragile %}<span class="bg-sand px-2 py-1 rounded">Fragile: handled with care</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description and care -->
+  {% if product.description or product.care_instructions %}
+    <div class="mt-12 grid gap-8 md:grid-cols-2 text-sm">
+      {% if product.description %}
+        <div>
+          <h2 class="font-serif text-xl mb-2">Description</h2>
+          <p class="opacity-80 whitespace-pre-line">{{ product.description }}</p>
+        </div>
+      {% endif %}
+      {% if product.care_instructions %}
+        <div>
+          <h2 class="font-serif text-xl mb-2">Care instructions</h2>
+          <p class="opacity-80 whitespace-pre-line">{{ product.care_instructions }}</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- Related products -->
+  {% if related_products %}
+    <section class="mt-14">
+      <h2 class="font-serif text-2xl mb-4">You may also like</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for product in related_products %}
+          {% include "partials/product_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+  const pinForm = document.getElementById("pin-form");
+  if (pinForm) {
+    pinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("pin-input").value.trim();
+      const out = document.getElementById("pin-result");
+      out.className = "text-sm mt-2";
+
+      if (!/^\d{6}$/.test(code)) {
+        out.textContent = "Please enter a valid 6-digit pincode.";
+        out.classList.add("text-red-600");
+        return;
+      }
+      try {
+        const res = await fetch(`/api/pincode/${code}/`);
+        const d = await res.json();
+        if (d.serviceable) {
+          out.textContent = `Delivery to ${d.city}, ${d.state} in about ${d.days} days. ` +
+                            (d.cod ? "Cash on Delivery available." : "Cash on Delivery not available.");
+          out.classList.add("text-green-700");
+        } else {
+          out.textContent = "Sorry, we do not deliver to this pincode yet.";
+          out.classList.add("text-red-600");
+        }
+      } catch (err) {
+        out.textContent = "Could not check right now. Please try again.";
+        out.classList.add("text-red-600");
+      }
+    });
+  }
+</script>
+<script nonce="{{ request.csp_nonce }}">
+  // Live total preview only. The server calculates the real price again.
+  (function () {
+    const form = document.getElementById("add-form");
+    if (!form) return;
+
+    const qty = form.querySelector('input[name="quantity"]');
+    const out = document.getElementById("live-total");
+    const price = Math.round(parseFloat(form.dataset.price) * 100);
+    const money = (paise) =>
+      "\u20B9" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100);
+
+    function update() {
+      const q = parseInt(qty.value, 10);
+      const ok = Number.isInteger(q) && q >= parseInt(qty.min, 10) && q <= parseInt(qty.max, 10);
+      out.textContent = ok ? money(price * q) : "Enter a quantity between 1 and 10";
+    }
+
+    qty.addEventListener("input", update);
+    update();
+  })();
+</script>
+{% load review_tags %}{% product_reviews product %}
+{% endblock %}

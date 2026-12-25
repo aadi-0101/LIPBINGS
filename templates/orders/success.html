@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Order placed | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12 text-center">
+  <h1 class="font-serif text-3xl">Thank you for your order!</h1>
+  <p class="mt-2 text-sm opacity-70">Your order number is</p>
+  <p class="text-2xl font-semibold text-brand">{{ order.order_number }}</p>
+
+  <div class="mt-8 bg-white border border-sand rounded-lg p-6 text-left text-sm space-y-3">
+    <div class="flex justify-between"><span>Status</span><span class="font-medium">{{ order.get_status_display }}</span></div>
+    <div class="flex justify-between"><span>Payment</span><span class="font-medium">{{ order.get_payment_method_display }}</span></div>
+    <div class="flex justify-between border-t border-sand pt-3 font-semibold">
+      <span>Total</span><span>&#8377;{{ order.grand_total|floatformat:"-2" }}</span></div>
+    {% if order.payment_method == "cod" %}
+      <p class="text-xs opacity-70">Please keep &#8377;{{ order.grand_total|floatformat:"-2" }} ready to pay at delivery.</p>
+    {% endif %}
+    <div class="border-t border-sand pt-3">
+      <p class="font-medium">Delivering to</p>
+      <p class="opacity-80">
+        {{ order.shipping_address.name }}, {{ order.shipping_address.line1 }},
+        {{ order.shipping_address.city }} - {{ order.shipping_address.pincode }}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-8 flex justify-center gap-4 text-sm">
+    <a href="{% url 'order_detail' order.order_number %}" class="bg-brand hover:bg-brandd text-white px-5 py-2.5 rounded">View order</a>
+    <a href="/" class="border border-stone-300 px-5 py-2.5 rounded">Continue shopping</a>
+  </div>
+</div>
+{% endblock %}

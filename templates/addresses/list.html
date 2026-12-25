@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Addresses | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-serif text-3xl">My Addresses</h1>
+    <a href="{% url 'address_create' %}" class="bg-brand hover:bg-brandd text-white px-4 py-2 rounded text-sm">Add new address</a>
+  </div>
+
+  <div class="space-y-4">
+    {% for a in addresses %}
+      <div class="bg-white border border-sand rounded-lg p-5 text-sm">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold">{{ a.full_name }}</span>
+          <span class="text-xs bg-sand px-2 py-0.5 rounded">{{ a.get_address_type_display }}</span>
+          {% if a.is_default %}<span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">Default</span>{% endif %}
+        </div>
+        <p class="mt-2 opacity-80">
+          {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}{% if a.landmark %}, {{ a.landmark }}{% endif %}<br>
+          {{ a.city }}, {{ a.state }} - {{ a.pincode }}<br>
+          Phone: {{ a.phone }}
+        </p>
+        <div class="flex flex-wrap gap-4 mt-3">
+          <a href="{% url 'address_edit' a.pk %}" class="text-brand hover:underline">Edit</a>
+          {% if not a.is_default %}
+            <form method="post" action="{% url 'address_make_default' a.pk %}">
+              {% csrf_token %}<button class="text-brand hover:underline">Make default</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'address_delete' a.pk %}"
+                data-confirm="Delete this address?">
+            {% csrf_token %}<button class="text-red-600 hover:underline">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="opacity-70">You have not added any address yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

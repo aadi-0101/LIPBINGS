@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Shop | LIPBINGS{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10 space-y-4">
+<h1 class="font-serif text-4xl">Shop</h1>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">{% for product in products %}{% include "partials/product_card.html" %}{% empty %}<p>No products yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

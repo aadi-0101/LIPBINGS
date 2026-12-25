@@ -1,0 +1,20 @@
+{% with v=product.default_variant img=product.primary_image %}
+<div class="card tilt flex flex-col p-1">
+  <div class="relative aspect-square">
+    <a href="{% url 'product' product.slug %}">{% if img %}<img loading="lazy" decoding="async" src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-lg">{% endif %}</a>
+    {% if product.discount_percent %}<span class="badge bg-red-600">-{{ product.discount_percent }}%</span>{% else %}<span class="badge bg-green-600">New</span>{% endif %}
+    <button type="button" class="heart" data-wish="{{ product.name }}" data-url="{% url 'product' product.slug %}" aria-label="Save to wishlist" aria-pressed="false">&#9829;</button>
+  </div>
+  <div class="p-2 flex flex-col gap-1 flex-1 text-sm">
+    <a href="{% url 'product' product.slug %}" class="font-semibold">{{ product.name }}</a>
+    {% if product.review_count %}<span class="text-gold">★ {{ product.avg_rating }} ({{ product.review_count }})</span>{% endif %}
+    {% if v %}
+    <p><b>&#8377;{{ v.selling_price|floatformat:0 }}</b> {% if v.mrp > v.selling_price %}<s class="opacity-50">&#8377;{{ v.mrp|floatformat:0 }}</s>{% endif %}</p>
+    <form method="post" action="{% url 'cart_add' %}" class="mt-auto">{% csrf_token %}
+      <input type="hidden" name="variant_id" value="{{ v.id }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn w-full">🛒 Add to Cart</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

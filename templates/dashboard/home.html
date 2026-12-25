@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Owner panel | LIPBINGS{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <div class="flex flex-wrap justify-between gap-3"><h1 class="font-serif">Owner panel</h1>
+    </div>
+  <div class="grid sm:grid-cols-3 gap-3">
+    <div class="card p-4">Sales today<b class="block text-2xl">&#8377;{{ today.sales|default:0 }}</b></div>
+    <div class="card p-4">Orders today<b class="block text-2xl">{{ today.orders }}</b></div>
+    <div class="card p-4">Low stock items<b class="block text-2xl">{{ low_stock|length }}</b></div>
+  </div>
+  {% include "dashboard/_health.html" %}
+  <section class="card p-4"><h2 class="text-2xl mb-3">Add product</h2>
+    <form method="post" enctype="multipart/form-data" class="owner-form">{% csrf_token %}{{ form.as_p }}<button class="btn">Add product</button></form></section>
+   <section class="card p-4"><h2 class="text-2xl mb-2">Products and stock</h2>
+    <p class="text-sm mb-3">Change names, photos, prices and stock.</p>
+    <a class="btn" href="{% url 'inventory' %}">Open inventory</a></section>
+  <section class="card p-4"><h2 class="text-2xl mb-3">Orders to move forward</h2>
+    {% for o in orders %}
+      <form method="post" action="{% url 'advance_order' o.pk %}" class="owner-row">{% csrf_token %}<input type="hidden" name="seen" value="{{ o.status }}">
+        <b>{{ o.order_number }}</b><span>&#8377;{{ o.grand_total }}</span><span>{{ o.status }}</span><button class="btn">Mark {{ o.next_step }}</button></form>
+    {% empty %}<p>No orders are waiting.</p>{% endfor %}</section>
+</div>
+{% endblock %}

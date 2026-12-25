@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Checkout: Review | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+  {% include "checkout/_steps.html" with step=2 %}
+  <h1 class="font-serif text-3xl mb-6">Review your order</h1>
+
+  <div class="grid gap-8 lg:grid-cols-3">
+    <div class="lg:col-span-2 space-y-4">
+
+      <div class="bg-white border border-sand rounded-lg p-5 text-sm">
+        <div class="flex justify-between">
+          <h2 class="font-semibold">Deliver to</h2>
+          <a href="{% url 'checkout_address' %}" class="text-brand hover:underline">Change</a>
+        </div>
+        <p class="mt-2 opacity-80">
+          {{ address.full_name }}<br>
+          {{ address.line1 }}{% if address.line2 %}, {{ address.line2 }}{% endif %}{% if address.landmark %}, {{ address.landmark }}{% endif %}<br>
+          {{ address.city }}, {{ address.state }} - {{ address.pincode }}<br>
+          Phone: {{ address.phone }}
+        </p>
+      </div>
+
+      <div class="bg-white border border-sand rounded-lg p-5 text-sm">
+        <div class="flex justify-between mb-3">
+          <h2 class="font-semibold">Items</h2>
+          <a href="{% url 'cart' %}" class="text-brand hover:underline">Edit cart</a>
+        </div>
+        <div class="divide-y divide-sand">
+          {% for item in items %}
+            <div class="flex justify-between gap-4 py-3">
+              <div>
+                <p class="font-medium">{{ item.variant.product.name }}</p>
+                <p class="opacity-60">{{ item.variant.label }}</p>
+                <p class="opacity-80">{{ item.quantity }} &times; &#8377;{{ item.variant.selling_price|floatformat:"-2" }}</p>
+              </div>
+              <div class="font-semibold">&#8377;{{ item.line_total|floatformat:"-2" }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="bg-white border border-sand rounded-lg p-5 h-fit text-sm space-y-3">
+      <h2 class="font-semibold text-base">Order summary</h2>
+      <div class="flex justify-between"><span>Items ({{ totals.item_count }})</span><span>&#8377;{{ totals.subtotal|floatformat:"-2" }}</span></div>
+      <div class="flex justify-between"><span>Delivery</span>
+        <span>{% if totals.shipping %}&#8377;{{ totals.shipping|floatformat:"-2" }}{% else %}Free{% endif %}</span></div>
+      <div class="flex justify-between border-t border-sand pt-3 font-semibold text-base">
+        <span>Total</span><span>&#8377;{{ totals.total|floatformat:"-2" }}</span></div>
+      <p class="text-xs opacity-60">Cash on Delivery adds &#8377;{{ cod_fee|floatformat:"-2" }}.</p>
+      <a href="{% url 'checkout_payment' %}"
+         class="block text-center bg-brand hover:bg-brandd text-white py-3 rounded font-medium">Continue to payment</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

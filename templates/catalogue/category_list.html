@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Breadcrumbs -->
+  <nav class="text-xs opacity-70 mb-4">
+    <a href="/" class="hover:underline">Home</a>
+    {% for a in category.get_ancestors %}
+      / <a href="{% url 'category' a.slug %}" class="hover:underline">{{ a.name }}</a>
+    {% endfor %}
+    / <span>{{ category.name }}</span>
+  </nav>
+
+  <h1 class="font-serif text-3xl">{{ category.name }}</h1>
+  {% if category.description %}
+    <p class="text-sm opacity-70 mt-1">{{ category.description }}</p>
+  {% endif %}
+
+  {% if subcategories %}
+    <div class="flex flex-wrap gap-2 mt-4">
+      {% for s in subcategories %}
+        <a href="{% url 'category' s.slug %}"
+           class="text-sm border border-sand bg-white px-3 py-1 rounded-full hover:border-brand">{{ s.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-4">
+
+    <!-- Filters -->
+    <aside class="lg:col-span-1">
+      <form method="get" class="bg-white border border-sand rounded-lg p-4 space-y-4 text-sm">
+        <h2 class="font-semibold">Filters</h2>
+
+        <div>
+          <label class="block font-medium mb-1">Price (&#8377;)</label>
+          <div class="flex gap-2">
+            <input type="number" min="0" name="min_price" value="{{ request.GET.min_price }}"
+                   placeholder="Min" class="w-full rounded border border-stone-300 px-2 py-1.5">
+            <input type="number" min="0" name="max_price" value="{{ request.GET.max_price }}"
+                   placeholder="Max" class="w-full rounded border border-stone-300 px-2 py-1.5">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Material</label>
+          <select name="material" class="w-full rounded border border-stone-300 px-2 py-1.5">
+            <option value="">All materials</option>
+            {% for value, label in materials %}
+              <option value="{{ value }}" {% if request.GET.material == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="microwave" value="1" {% if request.GET.microwave == "1" %}checked{% endif %}>
+            Microwave safe
+          </label>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="dishwasher" value="1" {% if request.GET.dishwasher == "1" %}checked{% endif %}>
+            Dishwasher safe
+          </label>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="handmade" value="1" {% if request.GET.handmade == "1" %}checked{% endif %}>
+            Handmade
+          </label>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Sort by</label>
+          <select name="sort" class="w-full rounded border border-stone-300 px-2 py-1.5">
+            {% for key, label in sort_options %}
+              <option value="{{ key }}" {% if request.GET.sort == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="flex-1 bg-brand hover:bg-brandd text-white py-2 rounded">Apply</button>
+          <a href="{% url 'category' category.slug %}" class="flex-1 text-center border border-stone-300 py-2 rounded">Clear</a>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Products -->
+    <section class="lg:col-span-3">
+      <p class="text-sm opacity-70 mb-4">{{ paginator.count }} product{{ paginator.count|pluralize }} found</p>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {% for product in products %}
+          {% include "partials/product_card.html" %}
+        {% empty %}
+          <p class="col-span-full text-center opacity-60 py-10">No products match your filters.</p>
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <div class="flex items-center justify-center gap-4 mt-8 text-sm">
+          {% if page_obj.has_previous %}
+            <a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}" class="text-brand hover:underline">&larr; Previous</a>
+          {% endif %}
+          <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?{{ querystring }}&page={{ page_obj.next_page_number }}" class="text-brand hover:underline">Next &rarr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

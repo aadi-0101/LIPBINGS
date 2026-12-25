@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Account | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <h1 class="font-serif text-3xl">My Account</h1>
+  <p class="text-sm opacity-70 mt-1">
+    Welcome{% if profile.full_name %}, {{ profile.full_name }}{% endif %}
+  </p>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-6 text-sm">
+    <a href="{% url 'order_list' %}" class="bg-white border border-sand rounded-lg p-5 hover:border-brand">
+      <p class="font-semibold">My Orders</p>
+      <p class="opacity-70 mt-1">Track and view your orders</p>
+    </a>
+    <a href="{% url 'address_list' %}" class="bg-white border border-sand rounded-lg p-5 hover:border-brand">
+      <p class="font-semibold">My Addresses</p>
+      <p class="opacity-70 mt-1">Add or edit delivery addresses</p>
+    </a>
+    <a href="{% url 'profile' %}" class="bg-white border border-sand rounded-lg p-5 hover:border-brand">
+      <p class="font-semibold">Profile</p>
+      <p class="opacity-70 mt-1">Update your name</p>
+    </a>
+    <a href="{% url 'password_change' %}" class="bg-white border border-sand rounded-lg p-5 hover:border-brand">
+      <p class="font-semibold">Change password</p>
+      <p class="opacity-70 mt-1">Keep your account secure</p>
+    </a>
+  </div>
+
+  <div class="mt-8 bg-white border border-sand rounded-lg p-5 text-sm space-y-2">
+    <h2 class="font-semibold mb-2">Account details</h2>
+    <div><span class="font-medium">Name:</span> {{ profile.full_name|default:"Not added yet" }}</div>
+    <div><span class="font-medium">Email:</span> {{ user.email }}</div>
+    <div><span class="font-medium">Phone:</span> {{ user.phone|default:"Not added" }}</div>
+  </div>
+
+  <div class="mt-8">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-serif text-2xl">Recent orders</h2>
+      {% if recent_orders %}<a href="{% url 'order_list' %}" class="text-sm text-brand hover:underline">View all</a>{% endif %}
+    </div>
+    <div class="space-y-3">
+      {% for o in recent_orders %}
+        <a href="{% url 'order_detail' o.order_number %}"
+           class="block bg-white border border-sand rounded-lg p-4 text-sm hover:border-brand">
+          <div class="flex flex-wrap justify-between gap-2">
+            <span class="font-semibold">{{ o.order_number }}</span>
+            <span class="text-xs bg-sand px-2 py-0.5 rounded">{{ o.get_status_display }}</span>
+          </div>
+          <p class="opacity-70 mt-1">{{ o.created_at|date:"d M Y" }} &middot; &#8377;{{ o.grand_total|floatformat:"-2" }}</p>
+        </a>
+      {% empty %}
+        <p class="text-sm opacity-70">You have not placed any orders yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

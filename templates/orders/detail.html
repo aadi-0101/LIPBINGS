@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} | LIPBINGS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <a href="{% url 'order_list' %}" class="text-sm text-brand hover:underline">&larr; My orders</a>
+  <h1 class="font-serif text-3xl mt-2">Order {{ order.order_number }}</h1>
+  <p class="text-sm opacity-70">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+  {% if can_pay %}
+    <div class="mt-4 bg-orange-50 border border-orange-200 rounded-lg p-4 text-sm flex flex-wrap items-center justify-between gap-3">
+      <p>Payment is pending. Please complete it before {{ order.reserved_until|date:"h:i A" }}, or the order will be cancelled.</p>
+      <a href="{% url 'payment_start' order.order_number %}"
+         class="bg-brand hover:bg-brandd text-white px-4 py-2 rounded">Complete payment</a>
+    </div>
+  {% endif %}
+  
+  <div class="mt-6 bg-white border border-sand rounded-lg p-5 text-sm">
+    <div class="flex justify-between mb-3">
+      <h2 class="font-semibold">Items</h2>
+      <span class="text-xs bg-sand px-2 py-0.5 rounded">{{ order.get_status_display }}</span>
+    </div>
+    <div class="divide-y divide-sand">
+      {% for item in order.items.all %}
+        <div class="flex justify-between gap-4 py-3">
+          <div>
+            <p class="font-medium">{{ item.product_name }}</p>
+            <p class="opacity-60">{{ item.sku }}</p>
+            <p class="opacity-80">{{ item.quantity }} &times; &#8377;{{ item.unit_price|floatformat:"-2" }}</p>
+          </div>
+          <div class="font-semibold">&#8377;{{ item.line_total|floatformat:"-2" }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="border-t border-sand pt-3 space-y-1">
+      <div class="flex justify-between"><span>Subtotal</span><span>&#8377;{{ order.subtotal|floatformat:"-2" }}</span></div>
+      <div class="flex justify-between"><span>Delivery</span><span>{% if order.shipping_fee %}&#8377;{{ order.shipping_fee|floatformat:"-2" }}{% else %}Free{% endif %}</span></div>
+      {% if order.cod_fee %}
+        <div class="flex justify-between"><span>Cash on Delivery fee</span><span>&#8377;{{ order.cod_fee|floatformat:"-2" }}</span></div>
+      {% endif %}
+      <div class="flex justify-between font-semibold text-base pt-2"><span>Total</span><span>&#8377;{{ order.grand_total|floatformat:"-2" }}</span></div>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2 text-sm">
+    <div class="bg-white border border-sand rounded-lg p-5">
+      <h2 class="font-semibold mb-2">Delivery address</h2>
+      <p class="opacity-80">
+        {{ order.shipping_address.name }}<br>
+        {{ order.shipping_address.line1 }}{% if order.shipping_address.line2 %}, {{ order.shipping_address.line2 }}{% endif %}<br>
+        {{ order.shipping_address.city }}, {{ order.shipping_address.state }} - {{ order.shipping_address.pincode }}<br>
+        Phone: {{ order.shipping_address.phone }}
+      </p>
+    </div>
+    <div class="bg-white border border-sand rounded-lg p-5">
+      <h2 class="font-semibold mb-2">Payment</h2>
+      <p class="opacity-80">{{ order.get_payment_method_display }}<br>Status: {{ order.get_payment_status_display }}</p>
+    </div>
+  </div>
+
+  <div class="mt-4 bg-white border border-sand rounded-lg p-5 text-sm">
+    <h2 class="font-semibold mb-3">Order history</h2>
+    <ol class="space-y-2">
+      {% for h in order.history.all %}
+        <li class="flex justify-between gap-4">
+          <span>{{ h.to_status|cut:"_"|title }}{% if h.note %} <span class="opacity-60">({{ h.note }})</span>{% endif %}</span>
+          <span class="opacity-60">{{ h.timestamp|date:"d M Y, h:i A" }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+{% endblock %}
