@@ -7,11 +7,8 @@ echo First time setup. Please wait a few minutes...
 py -m venv venv || goto error
 venv\Scripts\python.exe -m pip install -r requirements.txt || goto error
 venv\Scripts\python.exe manage.py migrate || goto error
-venv\Scripts\python.exe manage.py setup_roles || goto error
 venv\Scripts\python.exe manage.py seed_shop || goto error
-echo.
-echo Create your owner login (the password stays hidden while you type).
-venv\Scripts\python.exe manage.py createsuperuser || goto error
+venv\Scripts\python.exe manage.py shell -c "from apps.addresses.models import Pincode; Pincode.objects.get_or_create(code='201001', defaults={'city':'Ghaziabad','state':'Uttar Pradesh'})" || goto error
 echo done> venv\.ready
 
 :run
