@@ -7,7 +7,7 @@
   </div>
   <div class="p-2 flex flex-col gap-1 flex-1 text-sm">
     <a href="{% url 'product' product.slug %}" class="font-semibold">{{ product.name }}</a>
-    {% if product.review_count %}<span class="text-gold">★ {{ product.avg_rating }} ({{ product.review_count }})</span>{% endif %}
+    {% if product.review_count %}<a href="{% url 'product' product.slug %}#reviews" class="rating">★ {{ product.avg_rating|floatformat:1 }} ({{ product.review_count }} review{{ product.review_count|pluralize }})</a>{% endif %}
     {% if v %}
     <p><b>&#8377;{{ v.selling_price|floatformat:0 }}</b> {% if v.mrp > v.selling_price %}<s class="opacity-50">&#8377;{{ v.mrp|floatformat:0 }}</s>{% endif %}</p>
     <form method="post" action="{% url 'cart_add' %}" class="mt-auto">{% csrf_token %}

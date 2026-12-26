@@ -586,3 +586,18 @@ body.owner .foot {
     object-fit: cover;
     border-radius: 8px
 }
+
+/* Product rating */
+.rating {
+    color: #A8731F;
+    font-weight: 600;
+    width: fit-content
+}
+
+.rating:hover {
+    text-decoration: underline
+}
+
+#reviews {
+    scroll-margin-top: 100px
+}

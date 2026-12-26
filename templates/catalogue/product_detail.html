@@ -45,6 +45,9 @@
         <p class="text-xs tracking-widest uppercase opacity-60">{{ product.brand.name }}</p>
       {% endif %}
       <h1 class="font-serif text-3xl mt-1">{{ product.name }}</h1>
+      {% if product.review_count %}
+  <a href="#reviews" class="rating">★ {{ product.avg_rating|floatformat:1 }} ({{ product.review_count }} review{{ product.review_count|pluralize }})</a>
+{% endif %}
       {% if product.short_description %}
         <p class="text-sm opacity-70 mt-2">{{ product.short_description }}</p>
       {% endif %}
